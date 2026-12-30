@@ -28,7 +28,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .judul #dlg{bottom:max(16px,calc(50% - 330px));max-height:calc(100% - 32px)}
 .tokoh .atas{display:flex;gap:14px;align-items:center;margin-bottom:6px}#pv{width:88px;height:120px;image-rendering:pixelated;background:#8ac75c;border:3px solid var(--dark);border-radius:4px;flex:none}.tokoh label{flex:1;font-weight:600}.tokoh input{display:block;width:100%;min-height:44px;margin-top:4px;padding:4px 10px;font:inherit;font-size:17px;color:var(--ink);background:#fffaf0;border:3px solid var(--dark);border-radius:4px;user-select:text;-webkit-user-select:text}
 .tokoh input:focus-visible{outline:3px solid var(--red)}.opsi{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 9px}.opsi button{min-width:40px;min-height:40px;padding:2px 10px;background:#e8c48d;border:3px solid var(--wood);border-radius:4px;font-size:15px}.opsi .warna{padding:0}.opsi [aria-pressed=true]{border-color:var(--dark);box-shadow:0 0 0 3px var(--red)}.opsi button:not(.warna)[aria-pressed=true]{background:#fff6dc}
-.peta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:4px 0 12px}.peta div{min-height:84px;padding:6px 3px;border:2px solid var(--dark);border-radius:4px;font-size:13px;line-height:1.15;display:grid;place-items:center;text-align:center;overflow-wrap:anywhere;background:#a9cf74}.peta .pantai{background:#8fd0e0}.peta .sawah{background:#e6cf6a}.peta .pasar{background:#e8b98a}.peta .kebun{grid-column:3}.peta .on{outline:4px solid var(--red);outline-offset:-2px}
+.peta .opsi button{flex:1;min-height:44px}
+#petaIsi{position:relative}#petaGeser[hidden]{display:none!important}
+#petaBingkai{width:100%;margin:8px auto 10px;border-radius:8px;overflow:auto hidden;touch-action:pan-x pan-y;scrollbar-width:none;background:#1c93ad;border:3px solid var(--dark)}
+#petaKanvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#petaTitik{position:absolute;inset:0}
+#petaTitik i,#petaArti i{display:grid;place-items:center;width:21px;height:21px;border:3px solid #2a1830;color:#fff;font:600 13px/1 "Pixelify Sans",monospace}
+#petaTitik i{position:absolute;transform:translate(-50%,-50%)}
+.peta .kamu{width:17px!important;height:17px!important;background:#fff;animation:kedip 1s steps(2,jump-none) infinite}#petaArti .kamu{animation:none}
+@keyframes kedip{from{background:#fff}to{background:#ffd84a}}
+#petaNama{font-size:19px}#petaArti{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 14px}#petaArti span{display:flex;align-items:center;gap:6px}
+.peta h3{margin:0 0 6px;font-size:21px;line-height:1.1;color:#8d2f2b}
+.wilayah{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;margin-bottom:6px;background:#fffaf0;border-radius:6px}.wilayah .btn{min-width:98px}
 #goal{position:fixed;top:100px;left:8px;max-width:min(250px,62vw);background:#3b211ce0;color:#ffeec7;padding:6px 10px;border-radius:6px;font-size:15px;pointer-events:none}
 #goal:empty{display:none}
 #name{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:42px;font-weight:600;line-height:1.05;color:#fff;text-shadow:0 3px 0 var(--dark),3px 0 0 var(--dark),-3px 0 0 var(--dark),0 -3px 0 var(--dark);opacity:0;transition:opacity .5s;pointer-events:none}
@@ -613,8 +624,42 @@ function beliLahan(i){const l=LAHAN[i],n=`${l.w} x ${l.h} petak`;sfx.talk();if(S
   if(S.uang<l.harga)return dlg('Lahan '+(i+1)+' dijual',`Harga ${l.harga} koin untuk ${n}. Uangmu ${S.uang} koin, kurang ${l.harga-S.uang} lagi.`);
   dlg('Lahan '+(i+1)+' dijual',`Harga ${l.harga} koin untuk ${n}. Uangmu ${S.uang} koin.`,[[`Beli (${l.harga})`,()=>{S.uang-=l.harga;S.lahan.push(i);sfx.day();close();goal(7);hud();save();toast('Lahan baru jadi milikmu!');for(let q=0;q<40;q++)spray((l.x+Math.random()*l.w)*T,(l.y+Math.random()*l.h)*T,['#6cc04f','#ffd84a','#c99a64'],1)}],['Nanti saja',close]])}
 function buy(k,n){S.uang-=CROPS[k].beli*n;S.bibit[k]+=n;sfx.coin();hud();save();const t=$('dlg').scrollTop;warung();$('dlg').scrollTop=t}
+/* ================= PETA: digambar langsung dari data map, 1 pixel = 1 petak ================= */
+const TEMPAT={pelabuhan:['Pelabuhan','#3e8fa8'],wihara:['Wihara','#e8762c'],sekolah:['Sekolah','#8a5bb0'],masjid:['Masjid','#2f8a68'],gereja:['Gereja','#a34a4c'],purabeji:['Pura Beji','#d6714f'],supermarket:['Sangsit Mart','#d8433b'],warung:['Warung Bu Rini','#24607d'],tidur:['Rumahmu','#c2367a'],ternak:['Kandang','#8f5e28']};
+const WILAYAH={pantai:'Pelabuhan, parkir, pantai, wihara',pemukiman:'Rumah warga, sekolah, masjid',gereja:'Gereja, jalan ke rumahmu',sawah:'Sawah dan Pura Beji',pasar:'Sangsit Mart dan warung Bu Rini',kebun:'Rumahmu, lahan, kandang ternak'};
+const DUNIA={w:232,h:98,ox:8,oy:6,pos:{pantai:[0,0],pemukiman:[40,0],gereja:[94,0],sawah:[144,0],pasar:[186,0],kebun:[99,33]}};
+const ATAP={rumah:'#c9583f',rumahB:'#d2653f',rumahC:'#d2653f',rumah2:'#8b9950',rumah3:'#4f93ad',rumah4:'#b08a50',rumah5:'#9c6086',warung:'#4f93ad',masjid:'#2f8a68',gereja:'#a34a4c',wihara:'#e8962e',sekolah:'#d8704a',pelabuhan:'#4f93ad',supermarket:'#d8433b',purabeji:'#d6806a',kapal:'#f4f0e4',tikar:'#e8662c',ikan:'#3f9fbf',kandang:'#dcb45c'};
+const WP={laut:'#1c93ad',dangkal:'#4fcbc6',pasir:'#f5d590',rumput:'#63b44e',rimbun:'#2f8f55'};
+const tanah=(m,x,y)=>{const t=m.g[y*m.w+x];if(m.dock.some(([a,b,w,h])=>x>=a&&y>=b&&x<a+w&&y<b+h))return'#a86c40';
+  if(t==3){for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const q=m.g[(y+j)*m.w+x+i];if(x+i>=0&&x+i<m.w&&y+j>=(m.sky||0)&&y+j<m.h&&q!=3)return WP.dangkal}return WP.laut}
+  return[WP.rumput,'#e0b67c',WP.pasir,0,'#3f9f62',0,'#e3bd45','#d3c9b6','#5b5d69','#e9e0cd'][t]};
+function gambarMap(g,m,X,Y){for(let y=m.sky||0;y<m.h;y++)for(let x=0;x<m.w;x++)R(g,tanah(m,x,y),X+x,Y+y);
+  if(m.lapangan){const[a,b,w,h]=m.lapangan;R(g,'#c9774e',X+a,Y+b,w,h)}
+  if(m.id=='kebun'){LAHAN.forEach((l,i)=>R(g,S.lahan.includes(i)?'#a8713f':'#4f9a45',X+l.x,Y+l.y,l.w,l.h));for(const k in S.soil){const[a,b]=k.split(',').map(Number);R(g,S.soil[k].c?'#9ad84f':'#7d4f33',X+a,Y+b)}}
+  for(const o of m.obj){const s=o.s;if(/pohon|mangga|kelapa|kamboja/.test(s)){R(g,WP.rimbun,X+o.x,Y+o.y-1,1,2);if(hash(o.x,o.y,55)>.45)R(g,WP.rimbun,X+o.x+1,Y+o.y-1)}else if(s=='beringin')R(g,'#27794a',X+o.x-1,Y+o.y-3,5,4);else if(s=='semak')R(g,WP.rimbun,X+o.x,Y+o.y);else if(/^(tembok|pilar)/.test(s))R(g,o.tb?'#b9664f':'#8d8888',X+o.x,Y+o.y);else if(/^pagar/.test(s))R(g,'#9a6238',X+o.x,Y+o.y)}
+  for(const o of m.obj)if(ATAP[o.s]){R(g,ATAP[o.s],X+o.x,Y+o.y-1,o.w,o.h+1);if(o.h>1){R(g,'#fbeccb',X+o.x,Y+o.y+o.h-1,o.w,1);R(g,'#5a3424',X+o.x+(o.w>>1)-1,Y+o.y+o.h-1,2,1)}}}
+const penanda=m=>{const o=[];for(const q of m.obj){const k=TEMPAT[q.s]?q.s:TEMPAT[q.act]?q.act:0;if(k&&!o.some(z=>z.k==k))o.push({k,x:q.x+q.w/2,y:q.y+q.h/2-.5})}return o};
+function lukisPeta(id){const c=$('petaKanvas'),semua=id=='semua',titik=$('petaTitik');let W,H,tk=[],kamu;const px=P.x/T,py=P.y/T;
+  if(semua){({w:W,h:H}=DUNIA);c.width=W;c.height=H;const g=c.getContext('2d'),{ox,oy,pos}=DUNIA;
+    // daratan di sekitar desa: garis pantainya menyambung dari map pantai
+    const pantai=y=>8+(y-5)*.24+noise(1,y/4+9,4)*3;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=i-ox,y=j-oy,a=pantai(y),b=a+4+noise(5,y/4+9,2)*3;R(g,x<a-1.5?WP.laut:x<a?WP.dangkal:x<b?WP.pasir:noise(x/7,y/6,57)+hash(i,j,58)*.35>.78?WP.rimbun:WP.rumput,i,j)}
+    for(const k in pos){const m=maps[k],[a,b]=pos[k];gambarMap(g,m,ox+a,oy+b);tk.push(...penanda(m).map(t=>({...t,x:t.x+ox+a,y:t.y+oy+b})))}
+    const[a,b]=pos[S.map];kamu=[px+ox+a,py+oy+b]}
+  else{const m=maps[id],s=m.sky||0;W=m.w;H=m.h-s;c.width=W;c.height=H;gambarMap(c.getContext('2d'),m,0,-s);tk=penanda(m).map(t=>({...t,y:t.y-s}));if(S.map==id)kamu=[px,py-s]}
+  const bk=$('petaBingkai');bk.style.maxWidth=semua?'none':`calc(44vh * ${W/H})`;$('petaIsi').style.width=semua?'max(100%,740px)':'100%';bk.tabIndex=semua?0:-1;
+  const urut=Object.keys(TEMPAT),taruh=(e,x,y)=>{e.style.left=x/W*100+'%';e.style.top=y/H*100+'%';titik.append(e)};titik.textContent='';$('petaArti').textContent='';
+  const arti=(cls,warna,t,no)=>{const q=document.createElement('span'),i=document.createElement('i');i.className=cls;i.style.background=warna;i.textContent=no;q.append(i,t);$('petaArti').append(q)};
+  if(kamu)arti('kamu','#fff','Kamu','');
+  for(const t of tk.sort((a,b)=>urut.indexOf(a.k)-urut.indexOf(b.k))){const no=urut.indexOf(t.k)+1,e=document.createElement('i');e.style.background=TEMPAT[t.k][1];e.textContent=no;taruh(e,t.x,t.y);arti('',TEMPAT[t.k][1],TEMPAT[t.k][0],no)}
+  if(kamu){const e=document.createElement('i');e.className='kamu';taruh(e,...kamu)}
+  bk.scrollLeft=semua?kamu[0]/W*$('petaIsi').offsetWidth-bk.clientWidth/2:0;$('petaGeser').hidden=!semua||bk.scrollWidth<=bk.clientWidth+2;
+  $('petaNama').textContent=semua?'Seluruh desa':maps[id].nama;
+  for(const b of document.querySelectorAll('#petaTab button'))b.setAttribute('aria-pressed',b.dataset.k==(semua?'semua':id==S.map?'sini':''));
+  for(const b of document.querySelectorAll('.wilayah button')){const d=b.dataset.k;b.disabled=d==id;b.textContent=d==S.map&&d==id?'Di sini':d==id?'Dilihat':'Lihat'}}
 function peta(){dlg('Peta Desa Sangsit','',[['Tutup',close]]);const e=document.createElement('div');e.className='peta';
-  e.append(...['pantai','pemukiman','gereja','sawah','pasar','kebun'].map(k=>{const d=document.createElement('div');d.className=k+(S.map==k?' on':'');d.textContent={pantai:'Pantai',pemukiman:'Warga',gereja:'Gereja',sawah:'Sawah',pasar:'Pasar',kebun:'Rumah'}[k];return d}));$('dlg').insertBefore(e,$('dlg').lastChild);const p=document.createElement('p');p.textContent='Kamu di '+maps[S.map].nama+'. Pelabuhan dan wihara ada di Pantai. Sekolah dan masjid ada di Warga. Pura Beji ada di Sawah. Kebun dan kandang ada di Rumah.';$('dlg').insertBefore(p,$('dlg').lastChild)}
+  e.innerHTML='<div id="petaTab" class="opsi"><button type="button" data-k="sini">Map ini</button><button type="button" data-k="semua">Seluruh desa</button></div><div id="petaBingkai"><div id="petaIsi"><canvas id="petaKanvas" role="img" aria-label="Peta desa"></canvas><div id="petaTitik" aria-hidden="true"></div></div></div><b id="petaNama"></b><small id="petaGeser">Geser peta ke samping untuk melihat bagian lain.</small><div id="petaArti"></div><h3>Wilayah</h3>';
+  for(const k in WILAYAH){const d=document.createElement('div'),t=document.createElement('div'),n=document.createElement('b'),s=document.createElement('small'),b=document.createElement('button');d.className='wilayah';n.textContent=maps[k].nama;s.textContent=WILAYAH[k];b.className='btn';b.type='button';b.dataset.k=k;b.onclick=()=>{lukisPeta(k);$('dlg').scrollTop=0};t.append(n,s);d.append(t,b);e.append(d)}
+  $('dlg').insertBefore(e,$('dlg').lastChild);for(const b of $('petaTab').children)b.onclick=()=>lukisPeta(b.dataset.k=='sini'?S.map:'semua');lukisPeta(S.map);$('dlg').scrollTop=0}
 $('mapBtn').onclick=()=>busy||peta();
 function tas(){const rows=Object.entries(S.hasil).filter(e=>e[1]).map(([k,n])=>({i:k,t:`${jualan(k).nama} x${n}`,s:`Laku ${jualan(k).jual} koin per buah`}));
   for(const[k,n]of Object.entries(S.barang))if(n)rows.unshift({i:k,t:`${BARANG[k].nama} x${n}`,s:BARANG[k].en?'Tenaga +'+BARANG[k].en:'Semua tanaman tumbuh 1 hari',b:[[BARANG[k].en?'Makan':'Pakai',()=>pakaiBarang(k)]]});
