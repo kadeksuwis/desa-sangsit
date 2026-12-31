@@ -505,9 +505,12 @@ const oval=(m,t,cx,cy,rx,ry)=>{for(let j=0;j<m.h;j++)for(let i=0;i<m.w;i++)if(((
 // x,y = petak kiri atas tapak; w,h = tapak padat
 function put(m,s,x,y,w=1,h=1,act,data){const o={s,x,y,w,h,act,data,by:(y+h)*T};m.obj.push(o);for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){m.solid[j*m.w+i]=1;m.at[i+','+j]=o}return o}
 const free=(m,x,y,t=0)=>x>=0&&y>=0&&x<m.w&&y<m.h&&m.g[y*m.w+x]==t&&!m.solid[y*m.w+x];
-function trees(m,kinds,ground=0){for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const e=Math.min(x,y-(m.sky||0),m.w-1-x,m.h-1-y);if(e>2||m.g[y*m.w+x]!=ground||m.at[x+','+y])continue;
-  let near=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if([1,7,8,9].includes(m.g[(y+j)*m.w+x+i]))near=1;
-  if(!near&&(x+y*2+(y%2))%2==0&&hash(x,y,7)<(e<2?.95:.4))put(m,kinds[hash(x,y,9)*kinds.length|0],x,y)}}
+/* tepi map: petak sawah hijau dan kuning selebar 3 petak, dipisah pematang */
+function tepiSawah(m){const s=m.sky||0;for(let y=s;y<m.h;y++)for(let x=0;x<m.w;x++){const dx=Math.min(x,m.w-1-x),dy=Math.min(y-s,m.h-1-y);if(Math.min(dx,dy)>2||m.g[y*m.w+x]!=0||m.at[x+','+y])continue;
+  let near=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if([1,7,8,9].includes(m.g[(y+j)*m.w+x+i]))near=1;if(near)continue;
+  const samping=dx<=2,pematang=samping&&dy>2?(y-s)%7==0:!samping&&x%9==0;
+  if(pematang){if(Math.min(dx,dy)==1&&hash(x,y,71)<.22)put(m,'sawahan',x,y);continue}
+  m.g[y*m.w+x]=hash(samping?(x>m.w/2?91:90):x/9|0,samping?(y-s)/7|0:(y>m.h/2?93:92),72)<.36?6:4}}
 function seal(m){for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const i=y*m.w+x;if(m.g[i]>2&&m.g[i]<7)m.solid[i]=1;if((x==0||y==0||x==m.w-1||y==m.h-1)&&!m.exits.some(e=>x>=e.x&&y>=e.y&&x<e.x+e.w&&y<e.y+e.h))m.solid[i]=1}
   for(const[x,y,w,h]of m.dock)for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)m.solid[j*m.w+i]=0;sambung(m)}
 const exit=(m,sisi,to,tx,ty,p=14)=>m.exits.push({...(sisi=='e'?{x:m.w-1,y:p-1,w:1,h:4}:sisi=='w'?{x:0,y:p-1,w:1,h:4}:sisi=='n'?{x:p,y:0,w:2,h:1}:{x:p,y:m.h-1,w:2,h:1}),to,tx,ty,d:sisi});
@@ -537,7 +540,7 @@ function kandangWarga(m,x,y,w,h){const c=x+(w>>1)-1;fill(m,1,x+1,y+1,w-2,h-2);pu
   LAHAN.forEach((l,i)=>{if(!i)return;const o=put(m,'jual',l.x+2,l.y<13?12:17,1,1,'lahan',i);Object.defineProperty(o,'s',{get:()=>S?.lahan.includes(i)?'papan':'jual'})});
   tembok(m,19,5,23,8,{s:[25,26]},2);
   put(m,'lampu',23,13);put(m,'lampu',30,17);put(m,'lampu',13,25);put(m,'lampu',23,25);put(m,'lampu',32,25);put(m,'mangga',39,20);put(m,'batu',40,23);put(m,'semak',4,18);
-  trees(m,['pohon','pohon','mangga','semak']);seal(m)}
+  tepiSawah(m);seal(m)}
 { // Pantai, pelabuhan, tempat parkir, wihara
   const m=newMap('pantai','Pantai & Pelabuhan',40,33);
   for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const a=8+(y-5)*.24+noise(1,y/4,4)*3,b=a+4+noise(5,y/4,2)*3;m.g[y*m.w+x]=x<a?3:x<b?2:0}
@@ -553,7 +556,7 @@ function kandangWarga(m,x,y,w,h){const c=x+(w>>1)-1;fill(m,1,x+1,y+1,w-2,h-2);pu
   put(m,'kamboja',35,21);put(m,'semak',25,20);put(m,'bangku',33,28,2,1);put(m,'semak',28,28);put(m,'semak',35,24);
   put(m,'papan',24,17,1,1,'baca','Utara: pelabuhan. Selatan: wihara. Timur: pemukiman.');
   for(const[x,y]of[[18,23],[16,28],[20,25],[19,29]])put(m,'kelapa',x,y);put(m,'perahu',15,21,4,1,'info',['Perahu','Perahu nelayan, masih basah oleh air laut.']);put(m,'batu',18,27);put(m,'pohon',30,8);put(m,'kelapa',33,9);put(m,'semak',31,11);put(m,'pohon',36,10);put(m,'semak',28,10);
-  fill(m,8,15,13,7,7);raya(m,22,18,[25]);m.parkir=[15,13,7,7];trees(m,['pohon','kelapa','semak']);seal(m);
+  fill(m,8,15,13,7,7);raya(m,22,18,[25]);m.parkir=[15,13,7,7];tepiSawah(m);seal(m);
   m.npc.push({s:'jaka',nama:'Bang Jaka',x:15,y:10,r:2,say:['Ombaknya tenang hari ini. Hati-hati, papan dermaganya licin.','Kerang di pasir itu laku dijual ke Bu Rini di pasar, lho.']},{s:'pandita',nama:'Pak Pandita',x:30,y:25,r:2,say:['Selamat datang. Silakan duduk dulu kalau lelah berjalan.','Pelan-pelan saja. Tanaman pun tumbuh sehari demi sehari.']},{s:'budi',nama:'Pak Parkir',x:19,y:16,r:1,say:['Kiri, kiri... stop! Pas.','Parkir di sini aman, ada yang jaga.']})}
 { // Pemukiman: rumah berpagar, sekolah dengan lapangan, masjid berhalaman luas
   const m=newMap('pemukiman','Pemukiman',54,53);fill(m,1,19,17,2,32);fill(m,1,25,17,2,32);fill(m,1,4,34,46,2);fill(m,1,4,47,46,2);
@@ -568,7 +571,7 @@ function kandangWarga(m,x,y,w,h){const c=x+(w>>1)-1;fill(m,1,x+1,y+1,w-2,h-2);pu
   for(const[x,y]of[[18,20],[27,20],[18,33],[27,33],[21,36],[24,46],[9,36],[36,36],[46,36]])put(m,'lampu',x,y);put(m,'papan',18,17,1,1,'baca','Barat: pelabuhan. Timur: gereja, sawah, pasar. Selatan: sekolah, masjid, dan gang belakang.');
   put(m,'beringin',21,20,3,1);put(m,'gerobak',22,25,2,1,'info',['Gerobak bakso','Kuahnya mengepul. Penjualnya sedang mengantar pesanan.']);put(m,'bangku',22,29,2,1);put(m,'sumur',22,32,2,1,'air');kandangWarga(m,21,38,4,7);
   put(m,'jemuran',6,36,2,1);put(m,'jemuran',39,36,2,1);put(m,'motor',12,36,2,1);put(m,'motor',31,36,2,1);put(m,'mangga',15,36);put(m,'pohon',48,37);put(m,'semak',29,37);put(m,'semak',44,37);
-  raya(m,0,54,[19,25]);trees(m,['pohon','mangga','pohon','semak']);seal(m);
+  raya(m,0,54,[19,25]);tepiSawah(m);seal(m);
   m.npc.push({s:'lina',nama:'Bu Guru Lina',x:12,y:25,r:2,say:['Anak-anak sedang belajar menanam di pot bekas.','Kalau panenmu bagus, ceritakan ke murid-muridku, ya.']},{s:'bocah',nama:'Adi',x:9,y:28,r:3,say:['Oper bolanya ke sini!','Kak, nanti main ke pantai, yuk!']},{s:'gadis',nama:'Mira',x:12,y:29,r:3,say:['Adi larinya cepat sekali!','Kakak punya semangka? Aku mau!']},{s:'bocah',nama:'Eko',x:7,y:30,r:3,say:['Aku kiper terbaik satu desa!']},{s:'imam',nama:'Pak Imam',x:38,y:28,r:3,say:['Assalamualaikum. Semoga panenmu berkah.','Warga sini terbiasa saling bantu, apa pun rumah ibadahnya.']},{s:'sari',nama:'Sari',x:29,y:16,r:4,say:['Semangka butuh lima hari, tapi harganya paling mahal!','Kalau hujan, kamu tidak perlu menyiram. Enak, kan?']},
    {s:'budi',nama:'Mas Budi',x:8,y:16,r:4,say:['Mau ke pelabuhan? Lurus saja ke barat.','Motorku mogok lagi. Terpaksa jalan kaki.']},{s:'ayu',nama:'Mbak Ayu',x:41,y:16,r:4,say:['Pagi-pagi enaknya jalan ke pasar lewat sawah.','Rumahku yang atapnya biru.']},{s:'nenek',nama:'Nenek Sri',x:14,y:47,r:3,say:['Sini, duduk dulu. Sudah makan belum?','Dulu gang ini cuma jalan setapak.']},{s:'wayan',nama:'Pak Wayan',x:38,y:48,r:4,say:['Kerja bakti hari Minggu, jangan lupa datang!','Pagar batu ini kami susun sendiri, gotong royong.']},{s:'gadis',nama:'Luh',x:31,y:35,r:4,say:['Petak umpet, yuk! Kamu yang jaga!']},{s:'kucing',x:23,y:27,r:3,say:['Meong.','Miaw?']},{s:'ronda',nama:'Pak Ronda',x:22,y:16,r:7,malam:1,say:['Aman, aman. Desa Sangsit aman malam ini.','Jangan terlalu malam. Lewat tengah malam kamu bisa ketiduran di jalan.']})}
 { // Gereja berhalaman luas, persimpangan ke rumah
@@ -580,7 +583,7 @@ function kandangWarga(m,x,y,w,h){const c=x+(w>>1)-1;fill(m,1,x+1,y+1,w-2,h-2);pu
   for(const x of[23,30,37])kapling(m,x,19);
   for(const[x,y]of[[8,19],[8,26],[21,26],[21,18]])put(m,'lampu',x,y);put(m,'papan',11,17,1,1,'baca','Selatan: rumahmu. Barat: pemukiman. Timur: sawah dan pasar.');
   put(m,'beringin',14,21,3,1);put(m,'bangku',18,22,2,1);put(m,'bangku',12,23,2,1);put(m,'gerobak',17,18,2,1,'info',['Gerobak es kelapa','Segar diminum siang-siang. Penjualnya sedang istirahat.']);kandangWarga(m,2,18,6,6);
-  raya(m,0,50,[9,24]);trees(m,['pohon','mangga','pohon','semak']);seal(m);
+  raya(m,0,50,[9,24]);tepiSawah(m);seal(m);
   m.npc.push({s:'pendeta',nama:'Pak Pendeta',x:26,y:10,r:2,say:['Selamat datang. Pintu selalu terbuka untuk siapa saja.','Sudah menyapa tetanggamu hari ini?']},{s:'darma',nama:'Pak Darma',x:15,y:23,r:2,say:['Beringin ini tempat paling sejuk di Desa Sangsit.','Kuncinya sabar, Nak. Tanaman yang disiram hari ini tumbuh besok pagi.']},{s:'ayu',nama:'Kak Maria',x:21,y:16,r:4,say:['Nanti sore ada latihan paduan suara.','Bunga di halaman itu aku yang tanam.']},{s:'budi',nama:'Bang Yosef',x:34,y:16,r:4,say:['Sawah di timur sedang cantik-cantiknya.']},{s:'gadis',nama:'Rina',x:14,y:27,r:4,say:['Aku lagi cari kucing oranye. Lihat tidak?']},{s:'bocah',nama:'Tomi',x:18,y:28,r:4,say:['Rumahmu di selatan sana, kan? Aku sering lewat!']},{s:'nenek',nama:'Oma Lien',x:33,y:28,r:3,say:['Lobakmu manis, Nak. Oma suka.']},{s:'kucing',x:12,y:25,r:2,say:['Meong.']},{s:'ronda',nama:'Pak Ronda',x:20,y:16,r:7,malam:1,say:['Malam. Mau pulang? Rumahmu lewat jalan ke selatan.']})}
 { // Sawah dengan Pura Beji di tengah atas
   const m=newMap('sawah','Sawah Sangsit',42,30);langit(m,5);
@@ -590,7 +593,7 @@ function kandangWarga(m,x,y,w,h){const c=x+(w>>1)-1;fill(m,1,x+1,y+1,w-2,h-2);pu
   fill(m,7,14,8,14,4);fill(m,7,20,12,2,1);put(m,'purabeji',18,7,6,2,'info',['Pura Beji','Pura subak, tempat para petani memuliakan Dewi Sri, pelindung sawah. Batu parasnya penuh ukiran. Bersikaplah sopan di sini, ya.']);
   put(m,'candiL',18,12,2,1);put(m,'candiR',22,12,2,1);put(m,'pelinggih',15,8);put(m,'pelinggih',26,8);put(m,'tedung',17,9);put(m,'tedung',24,9);put(m,'kamboja',13,10);put(m,'kamboja',28,10);tembok(m,12,6,18,7,{s:[20,21]},1);
   put(m,'sawahan',31,21);put(m,'sawahan',24,21);put(m,'papan',3,12,1,1,'baca','Barat: gereja. Timur: pasar. Utara: Pura Beji. Jangan injak padinya, ya.');put(m,'lampu',24,17);put(m,'lampu',11,12);put(m,'lampu',30,12);
-  raya(m,0,42,[20]);trees(m,['pohon','kelapa','semak']);seal(m);
+  raya(m,0,42,[20]);tepiSawah(m);seal(m);
   m.npc.push({s:'tani',nama:'Pak Tani',x:14,y:16,r:4,say:['Yang kuning itu sebentar lagi panen.','Air sawah kami dibagi rata lewat subak.']},{s:'mangku',nama:'Jro Mangku',x:21,y:10,r:2,say:['Selamat datang di Pura Beji. Silakan masuk dengan sopan.','Petani di sini berdoa pada Dewi Sri supaya padi tumbuh subur.']},{s:'wayan',nama:'Bli Made',x:27,y:16,r:4,say:['Pura Beji itu kebanggaan desa kita.','Habis dari sawah, aku mampir ke pasar.']})}
 { // Pasar
   const m=newMap('pasar','Pasar Sangsit',34,30);oval(m,1,16.5,19,9,4.5);exit(m,'w','sawah',39,15);
@@ -600,7 +603,7 @@ function kandangWarga(m,x,y,w,h){const c=x+(w>>1)-1;fill(m,1,x+1,y+1,w-2,h-2);pu
   for(const[k,x,y]of[['ikan',8,18],['tikar',12,20],['tikar',8,22],['tikar',19,19],['ikan',23,18],['tikar',22,22]])put(m,k,x,y,3,1,'lihat');
   for(const[x,y]of[[11,20],[22,20]])put(m,'peti',x,y);for(const[x,y]of[[14,22],[19,22],[27,17],[6,17]])put(m,'lampu',x,y);
   for(const[x,y]of[[16,3],[16,26],[30,15],[30,14]])put(m,'palang',x,y,2,1,'baca','Jalan keluar desa. Belum dibuka.');put(m,'papan',3,12,1,1,'baca','Pasar Sangsit. Barat: sawah.');put(m,'pohon',5,25);put(m,'pohon',27,24);
-  raya(m,0,34,[13,19]);fill(m,9,15,0,1,14);fill(m,9,18,0,1,14);fill(m,9,15,16,1,14);fill(m,9,18,16,1,14);fill(m,8,16,0,2,30);m.simpang=16;trees(m,['pohon','mangga','pohon','semak']);seal(m);
+  raya(m,0,34,[13,19]);fill(m,9,15,0,1,14);fill(m,9,18,0,1,14);fill(m,9,15,16,1,14);fill(m,9,18,16,1,14);fill(m,8,16,0,2,30);m.simpang=16;tepiSawah(m);seal(m);
   m.npc.push({s:'rini',nama:'Bu Rini',x:24,y:10,r:1,act:'warung'},{s:'jaka',nama:'Pak Udin',x:22,y:16,r:3,say:['Ikan segar, langsung dari pelabuhan!','Pagi-pagi begini pasar paling ramai.']},{s:'sari',nama:'Mbak Wati',x:14,y:18,r:3,say:['Cabai lagi naik harganya. Tanam yang banyak!','Aku ke sini tiap hari, lewat sawah biar segar.']})}
 /* Kandang ternak dibangun ulang tiap kali dibeli atau diperbesar */
 function bangunTernak(){const m=maps.kebun;for(const o of m.obj)if(o.tn){m.solid[o.y*m.w+o.x]=0;if(o.w>1)m.solid[o.y*m.w+o.x+1]=0;delete m.at[o.x+','+o.y];delete m.at[(o.x+1)+','+o.y]}
@@ -628,7 +631,10 @@ function lukisLangit(g,m,W){const H=m.sky*T,sea=m.id=='pantai'?11*T:0;
   gunung('#8fb9cf','#a3c8d8',16,46,70,3);gunung('#6fa3a8','#82b4b2',8,34,46,7,sea);gunung('#4f8f6a','#62a374',4,16,20,9,sea);
   if(sea){R(g,'#2f82aa',0,H-7,sea,7);R(g,'#7ccadb',0,H-7,sea,1);for(let i=0;i<9;i++)R(g,'#7ccadb',hash(i,50)*sea,H-5+(i%4),6,1)}
   for(let x=sea;x<W;x+=5){const q=3+hash(x,51)*4|0;blob(g,'#2c6e3f',x,H-1,4,q);blob(g,'#3f9147',x-1,H-2,3,Math.max(1,q-2))}}
-function paint(m){m.beton=m.g.includes(7);const W=m.w*T,H=m.h*T,c=mk(W,H),g=c.getContext('2d'),im=g.createImageData(W,H),d=im.data;
+function paint(m){m.beton=m.g.includes(7);
+  // tanda petak yang dekat padi, supaya petak lain tidak ikut dihitung
+  const pd=new Uint8Array(m.w*m.h);for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(m.g[y*m.w+x]==4||m.g[y*m.w+x]==6)for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(x+i>=0&&y+j>=0&&x+i<m.w&&y+j<m.h)pd[(y+j)*m.w+x+i]=1;
+  const W=m.w*T,H=m.h*T,c=mk(W,H),g=c.getContext('2d'),im=g.createImageData(W,H),d=im.data;
   const C={g1:hex('#7dbb55'),g2:hex('#72b04f'),g3:hex('#8ac75c'),gd:hex('#5a9a48'),p1:hex('#dcb27a'),p2:hex('#cfa069'),pe:hex('#a87a4c'),s1:hex('#f2dca2'),s2:hex('#e8cc8c'),se:hex('#cfae70'),sw:hex('#cda972'),w1:hex('#48a9c5'),w2:hex('#3c98ba'),w3:hex('#2f82aa'),we:hex('#d8f3ea'),bk:hex('#8a6242'),a1:hex('#6fae7a'),a2:hex('#5f9f78'),k1:hex('#c9b458'),k2:hex('#bca549'),b1:hex('#cfc6b4'),b2:hex('#c2b8a5'),be:hex('#8f8678'),r1:hex('#5d5f6b'),r2:hex('#565864'),r3:hex('#6b6d78'),t1:hex('#d8cfbd'),t2:hex('#cabfaa'),te:hex('#a69a86')};
   const occ=(t,px,py)=>{const u=px/T-.5,v=py/T-.5,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,q=(x,y)=>{const k=m.g[clamp(y,0,m.h-1)*m.w+clamp(x,0,m.w-1)];return t==2?((k==2||k==3)&&m.id=='pantai'?1:0):k==t?1:0};return(q(i,j)*(1-a)+q(i+1,j)*a)*(1-b)+(q(i,j+1)*(1-a)+q(i+1,j+1)*a)*b};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const n=(noise(x/5,y/5,3)-.5)*.22,n2=noise(x/26,y/26,1),r=hash(x,y,2);
@@ -640,7 +646,7 @@ function paint(m){m.beton=m.g.includes(7);const W=m.w*T,H=m.h*T,c=mk(W,H),g=c.ge
     if(w>.5)k=w<.56?C.we:w<.75?C.w1:noise(x/18,y/8,8)>.5?C.w2:C.w3;
     if(m.zebra){if(occ(9,x,y)>.5){const a=(x>>3)+(y>>3);k=x%8==0||y%8==0?C.te:a%2?C.t2:C.t1}
       if(occ(8,x,y)>.5)k=r>.97?C.r3:noise(x/16,y/10,9)>.55?C.r2:C.r1}
-    if(m.id=='sawah')for(const t of[4,6]){const q=occ(t,x,y)+n*.5;if(q>.4&&q<=.52)k=C.bk;else if(q>.52){const z=noise(x/12,y/6,t)>.5;k=t==4?(z?C.a1:C.a2):(z?C.k1:C.k2)}}
+    if(pd[(y>>4)*m.w+(x>>4)])for(const t of[4,6]){const q=occ(t,x,y)+n*.5;if(q>.4&&q<=.52)k=C.bk;else if(q>.52){const z=noise(x/12,y/6,t)>.5;k=t==4?(z?C.a1:C.a2):(z?C.k1:C.k2)}}
     if(m.beton){const q=occ(7,x,y);if(q>.5)k=q<.56||x%32==0||y%32==0?C.be:r>.96?C.b2:C.b1}
     const i=(y*W+x)*4;d[i]=k[0];d[i+1]=k[1];d[i+2]=k[2];d[i+3]=255}
   g.putImageData(im,0,0);
@@ -795,7 +801,7 @@ const penanda=m=>{const o=[];for(const q of m.obj){const k=TEMPAT[q.s]?q.s:TEMPA
 function lukisPeta(id){const c=$('petaKanvas'),semua=id=='semua',titik=$('petaTitik');let W,H,tk=[],kamu;const px=P.x/T,py=P.y/T;
   if(semua){({w:W,h:H}=DUNIA);c.width=W;c.height=H;const g=c.getContext('2d'),{ox,oy,pos}=DUNIA;
     // daratan di sekitar desa: garis pantainya menyambung dari map pantai
-    const pantai=y=>8+(y-5)*.24+noise(1,y/4+9,4)*3;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=i-ox,y=j-oy,a=pantai(y),b=a+4+noise(5,y/4+9,2)*3;R(g,x<a-1.5?WP.laut:x<a?WP.dangkal:x<b?WP.pasir:noise(x/7,y/6,57)+hash(i,j,58)*.35>.78?WP.rimbun:WP.rumput,i,j)}
+    const pantai=y=>8+(y-5)*.24+noise(1,y/4+9,4)*3;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=i-ox,y=j-oy,a=pantai(y),b=a+4+noise(5,y/4+9,2)*3;R(g,x<a-1.5?WP.laut:x<a?WP.dangkal:x<b?WP.pasir:i%9==0||j%6==0?WP.rumput:hash(i/9|0,j/6|0,57)<.34?'#e3bd45':hash(i/9|0,j/6|0,58)<.5?'#3f9f62':'#4dac5c',i,j)}
     for(const k in pos){const m=maps[k],[a,b]=pos[k];gambarMap(g,m,ox+a,oy+b);tk.push(...penanda(m).map(t=>({...t,x:t.x+ox+a,y:t.y+oy+b})))}
     const[a,b]=pos[S.map];kamu=[px+ox+a,py+oy+b]}
   else{const m=maps[id],s=m.sky||0;W=m.w;H=m.h-s;c.width=W;c.height=H;gambarMap(c.getContext('2d'),m,0,-s);tk=penanda(m).map(t=>({...t,y:t.y-s}));if(S.map==id)kamu=[px,py-s]}
