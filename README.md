@@ -8,6 +8,7 @@ Game bertani pixel 2D di browser, terinspirasi dari Desa Sangsit, Buleleng, Bali
 - Bertani: mencangkul, menanam, menyiram, memanen, dan membeli lahan
 - Ternak ayam, bebek, kambing, dan sapi Bali: beli, rawat, jual hewannya atau hasilnya
 - Prolog, buku tugas berhadiah, panah penunjuk arah, dan panduan
+- Rumah pemain dan 19 rumah warga bisa dimasuki
 - Rumah warga yang semuanya berbeda, upgrade rumah pemain, warung Bu Rini, dan Sangsit Mart
 - Pembuat karakter, siang malam, hujan, dan lalu lintas
 - Peta pixel, menu utama, pengaturan, dan simpan otomatis
