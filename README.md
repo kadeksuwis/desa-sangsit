@@ -24,4 +24,6 @@ Buka `index.html` di browser.
 | Pilih alat | Baris bawah | Angka 1 sampai 6 |
 | Menu | Tombol Menu | Esc |
 
+Di HP, game bisa dimainkan tegak atau landscape. Kalau rotasi HP terkunci, pilih **Pengaturan > Arah layar > Landscape**.
+
 Simpanan tersimpan di browser masing-masing perangkat.

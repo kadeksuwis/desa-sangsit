@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
 /* Papan kayu hangat di atas dunia tropis. Satu palet untuk semua tema. */
-:root{--wood:#9a5b34;--dark:#4a2a22;--light:#d99a5b;--paper:#ffeec7;--ink:#3b211c;--red:#d8433b;--leaf:#4f9a3f}
+:root{--vw:1vw;--vh:1vh;--wood:#9a5b34;--dark:#4a2a22;--light:#d99a5b;--paper:#ffeec7;--ink:#3b211c;--red:#d8433b;--leaf:#4f9a3f}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
 body{color-scheme:light;background:#2f5d3a;color:var(--ink);font:16px/1.4 "Pixelify Sans",ui-monospace,monospace;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -28,6 +28,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .judul #dlg{bottom:max(16px,calc(50% - 330px));max-height:calc(100% - 32px)}
 .tokoh .atas{display:flex;gap:14px;align-items:center;margin-bottom:6px}#pv{width:88px;height:120px;image-rendering:pixelated;background:#8ac75c;border:3px solid var(--dark);border-radius:4px;flex:none}.tokoh label{flex:1;font-weight:600}.tokoh input{display:block;width:100%;min-height:44px;margin-top:4px;padding:4px 10px;font:inherit;font-size:17px;color:var(--ink);background:#fffaf0;border:3px solid var(--dark);border-radius:4px;user-select:text;-webkit-user-select:text}
 .tokoh input:focus-visible{outline:3px solid var(--red)}.opsi{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 9px}.opsi button{min-width:40px;min-height:40px;padding:2px 10px;background:#e8c48d;border:3px solid var(--wood);border-radius:4px;font-size:15px}.opsi .warna{padding:0}.opsi [aria-pressed=true]{border-color:var(--dark);box-shadow:0 0 0 3px var(--red)}.opsi button:not(.warna)[aria-pressed=true]{background:#fff6dc}
+/* layar melebar di HP: tombol atas berjajar, tombol aksi turun ke sudut, dialog memakai tinggi penuh */
+.rebah #tasBtn{top:8px;right:90px}.rebah #mapBtn{top:8px;right:172px}.rebah #goal{top:92px;width:220px}
+.rebah #act{bottom:22px}.rebah #joy{bottom:74px}.rebah #toast{bottom:86px;max-width:calc(56*var(--vw))}.rebah #name{top:24%}
+.rebah #dlg{bottom:8px;max-height:calc(100% - 16px);width:min(620px,calc(100% - 20px))}
+.rebah #dlg.on:has(.adegan){display:grid;grid-template:auto 1fr auto/minmax(0,1fr) minmax(0,1fr);column-gap:16px;width:min(760px,calc(100% - 20px))}.rebah .adegan{grid-row:1/4;margin:0;align-self:center}
+/* landscape paksa: seluruh game diputar 90 derajat saat HP masih tegak */
+.putar{position:fixed;inset:0 auto auto 0;transform-origin:0 0}.putar #dlg,.putar #petaBingkai{touch-action:pan-x pan-y}
 .tab{margin:0 0 10px!important}.tab button{flex:1;min-height:44px;padding:2px 6px}
 #dlg .row>div:last-child{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:176px}#dlg .row .btn{min-width:52px}
 .tugas{list-style:none;margin:0;padding:0;display:grid;gap:6px}.tugas li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;background:#fffaf0;border:3px solid transparent;border-radius:6px}.tugas span{font-weight:600;font-size:15px}
@@ -46,11 +53,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}
 #petaNama{font-size:19px}#petaArti{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 14px}#petaArti span{display:flex;align-items:center;gap:6px}
 .peta h3{margin:0 0 6px;font-size:21px;line-height:1.1;color:#8d2f2b}
 .wilayah{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;margin-bottom:6px;background:#fffaf0;border-radius:6px}.wilayah .btn{min-width:98px}
-#goal{position:fixed;top:100px;left:8px;width:min(250px,62vw);background:#3b211ce0;color:#ffeec7;padding:6px 10px;border-radius:6px;font:inherit;font-size:14px;line-height:1.3;text-align:left;border:0}#goal b{display:block;font-size:16px;color:#ffd84a}
+#goal{position:fixed;top:100px;left:8px;width:min(250px,calc(62*var(--vw)));background:#3b211ce0;color:#ffeec7;padding:6px 10px;border-radius:6px;font:inherit;font-size:14px;line-height:1.3;text-align:left;border:0}#goal b{display:block;font-size:16px;color:#ffd84a}
 #goal:empty{display:none}
 #name{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:42px;font-weight:600;line-height:1.05;color:#fff;text-shadow:0 3px 0 var(--dark),3px 0 0 var(--dark),-3px 0 0 var(--dark),0 -3px 0 var(--dark);opacity:0;transition:opacity .5s;pointer-events:none}
 #name.on{opacity:1}
-#toast{position:fixed;left:50%;bottom:172px;transform:translateX(-50%);background:#3b211ce0;color:#ffeec7;padding:6px 12px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;width:max-content;max-width:80vw}
+#toast{position:fixed;left:50%;bottom:172px;transform:translateX(-50%);background:#3b211ce0;color:#ffeec7;padding:6px 12px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;width:max-content;max-width:calc(80*var(--vw))}
 #toast.on{opacity:1}
 #hot{position:fixed;bottom:max(8px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:7px}
 #hot button{position:relative;width:50px;height:50px;padding:0;background:#e8c48d;border:2px solid var(--wood);border-radius:4px}
@@ -65,19 +72,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}
 /* tombol aksi di kiri, kemudi di kanan */
 .kidal #act{right:auto;left:18px}.kidal #joy{left:auto;right:24px}
 /* layar judul */
-#judul{position:fixed;inset:0;display:none;grid-template-rows:1fr auto;justify-items:center;padding:clamp(20px,9vh,90px) 16px clamp(20px,7vh,64px);text-align:center}
+#judul{position:fixed;inset:0;display:none;grid-template-rows:1fr auto;justify-items:center;padding:clamp(20px,calc(9*var(--vh)),90px) 16px clamp(20px,calc(7*var(--vh)),64px);text-align:center}
 .judul #judul{display:grid}
 .judul :is(#hud,#goal,#menuBtn,#tasBtn,#mapBtn,#act,#hot,#joy,#name,#toast){display:none!important}
-#judul h1{margin:0;font-size:clamp(50px,15vw,92px);line-height:.92;font-weight:600;color:#fff6dc;text-shadow:0 5px 0 var(--red),0 -4px 0 var(--dark),4px 0 0 var(--dark),-4px 0 0 var(--dark),4px 5px 0 var(--dark),-4px 5px 0 var(--dark),0 10px 0 var(--dark)}
+#judul h1{margin:0;font-size:clamp(50px,calc(15*var(--vw)),92px);line-height:.92;font-weight:600;color:#fff6dc;text-shadow:0 5px 0 var(--red),0 -4px 0 var(--dark),4px 0 0 var(--dark),-4px 0 0 var(--dark),4px 5px 0 var(--dark),-4px 5px 0 var(--dark),0 10px 0 var(--dark)}
 #judul nav{display:grid;gap:8px;width:min(290px,100%);padding:14px}
 #judul nav .btn{min-height:50px;font-size:19px;line-height:1.15}
 #judul nav small{display:block;font-size:14px}
 #judul .utama{background:var(--red);color:#fff;box-shadow:inset 0 -5px 0 #9c2830}
-@media(max-height:520px){#judul{grid-template:1fr/1fr 1fr;align-items:center;padding-block:12px}}
+.rebah #judul{grid-template:1fr/1fr 1fr;align-items:center;padding-block:12px}
+.rebah #judul h1{font-size:clamp(44px,calc(9*var(--vw)),80px)}.rebah #judul nav{gap:6px;padding:10px}.rebah #judul nav .btn{min-height:46px}
 .setel{display:grid;gap:12px}.setel b{display:block;margin-bottom:4px}.setel .opsi{margin:0}.setel .opsi button{min-height:44px;flex:1}
 .setel input{width:100%;height:44px;margin:0;accent-color:var(--red)}
 .setel small{margin-top:3px}
-#dlg{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);width:min(560px,calc(100vw - 20px));max-height:calc(100% - 100px);overflow:auto;padding:16px;touch-action:pan-y;display:none}
+#dlg{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);width:min(560px,calc(calc(100*var(--vw)) - 20px));max-height:calc(100% - 100px);overflow:auto;padding:16px;touch-action:pan-y;display:none}
 #dlg.on{display:block}
 #dlg h2{margin:0 0 6px;font-size:23px;line-height:1.1;color:#8d2f2b}
 #dlg p{margin:0 0 10px;font-size:17px}
@@ -681,9 +689,9 @@ function washShells(){const m=maps.pantai;S.shells=[];for(let i=0;i<400&&S.shell
 
 /* ================= SUARA ================= */
 /* Setelan disimpan terpisah, jadi tidak ikut terhapus saat mulai baru */
-const KEY_SET='desa-sangsit-setelan',SET={vol:100,waktu:1,kamera:1,kidal:0};let judul=true;
-const WAKTU=[['Santai',1.2,'Satu hari sekitar 15 menit'],['Normal',2,'Satu hari sekitar 9 menit'],['Cepat',3.6,'Satu hari sekitar 5 menit']],KAMERA=[['Jauh',.8],['Normal',1],['Dekat',1.3]];
-try{const d=JSON.parse(localStorage.getItem(KEY_SET))||{};if(d.vol>=0&&d.vol<=100)SET.vol=+d.vol;for(const k of['waktu','kamera'])if([0,1,2].includes(d[k]))SET[k]=d[k];SET.kidal=d.kidal?1:0}catch{}
+const KEY_SET='desa-sangsit-setelan',SET={vol:100,waktu:1,kamera:1,kidal:0,arah:0};let judul=true;
+const WAKTU=[['Santai',1.2,'Satu hari sekitar 15 menit'],['Normal',2,'Satu hari sekitar 9 menit'],['Cepat',3.6,'Satu hari sekitar 5 menit']],KAMERA=[['Jauh',.8],['Normal',1],['Dekat',1.3]],ARAH=[['Otomatis',0,'Mengikuti posisi HP'],['Landscape',1,'Selalu melebar, walau rotasi HP terkunci. Miringkan HP ke kiri.']];
+try{const d=JSON.parse(localStorage.getItem(KEY_SET))||{};if(d.vol>=0&&d.vol<=100)SET.vol=+d.vol;for(const k of['waktu','kamera'])if([0,1,2].includes(d[k]))SET[k]=d[k];SET.kidal=d.kidal?1:0;SET.arah=d.arah?1:0}catch{}
 const kini=()=>judul?maps.pantai:maps[S.map];
 let ac;const tone=(f,t=.08,type='square',v=.05,to=f,del=0)=>{if(!SET.vol)return;v*=SET.vol/100;try{ac??=new AudioContext();if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+del;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}catch{}};
 const sfx={dig:()=>tone(160,.12,'triangle',.16,60),water:()=>[0,1,2].forEach(i=>tone(900+i*150,.09,'sine',.05,500,i*.05)),plant:()=>tone(420,.08,'triangle',.1,620),pick:()=>[523,659,784].forEach((f,i)=>tone(f,.1,'square',.035,f,i*.06)),coin:()=>[988,1319].forEach((f,i)=>tone(f,.12,'square',.035,f,i*.08)),talk:()=>tone(330,.05,'square',.03,380),no:()=>tone(180,.12,'square',.03,130),day:()=>[392,523,659,784].forEach((f,i)=>tone(f,.25,'triangle',.08,f,i*.14))};
@@ -846,7 +854,7 @@ function lukisPeta(id){const c=$('petaKanvas'),semua=id=='semua',titik=$('petaTi
     for(const k in pos){const m=maps[k],[a,b]=pos[k];gambarMap(g,m,ox+a,oy+b);tk.push(...penanda(m).map(t=>({...t,x:t.x+ox+a,y:t.y+oy+b})))}
     const[a,b]=pos[DI().map];kamu=[px+ox+a,py+oy+b]}
   else{const m=maps[id],s=m.sky||0;W=m.w;H=m.h-s;c.width=W;c.height=H;gambarMap(c.getContext('2d'),m,0,-s);tk=penanda(m).map(t=>({...t,y:t.y-s}));if(DI().map==id)kamu=[px,py-s]}
-  const bk=$('petaBingkai');bk.style.maxWidth=semua?'none':`calc(44vh * ${W/H})`;$('petaIsi').style.width=semua?'max(100%,740px)':'100%';bk.tabIndex=semua?0:-1;
+  const bk=$('petaBingkai');bk.style.maxWidth=semua?'none':`calc(${document.body.classList.contains('rebah')?64:44}*var(--vh)*${W/H})`;$('petaIsi').style.width=semua?'max(100%,740px)':'100%';bk.tabIndex=semua?0:-1;
   const urut=Object.keys(TEMPAT),taruh=(e,x,y)=>{e.style.left=x/W*100+'%';e.style.top=y/H*100+'%';titik.append(e)};titik.textContent='';$('petaArti').textContent='';
   const arti=(cls,warna,t,no)=>{const q=document.createElement('span'),i=document.createElement('i');i.className=cls;i.style.background=warna;i.textContent=no;q.append(i,t);$('petaArti').append(q)};
   if(kamu)arti('kamu','#fff','Kamu','');
@@ -870,12 +878,14 @@ $('menuBtn').onclick=()=>busy||jeda();
 const simpanPosisi=()=>{if(judul)return;S.x=P.x;S.y=P.y;S.d=P.d;save()};
 $('goal').onclick=()=>busy||tugas();
 function jeda(){simpanPosisi();dlg('Menu','Permainan berhenti sementara. Progresmu sudah tersimpan.',[['Lanjut main',close],['Buku tugas',tugas],['Panduan',()=>panduan()],['Cerita awal',()=>prolog(0,1)],['Pengaturan',()=>setelan(jeda)],['Ke menu utama',()=>{close();fade('',keJudul)}]])}
-function terapkan(){document.body.classList.toggle('kidal',!!SET.kidal);size();try{localStorage.setItem(KEY_SET,JSON.stringify(SET))}catch{}}
+function terapkan(){document.body.classList.toggle('kidal',!!SET.kidal);size()}
+const simpanSetelan=()=>{terapkan();try{localStorage.setItem(KEY_SET,JSON.stringify(SET))}catch{}};
 function setelan(kembali){dlg('Pengaturan','',[['Selesai',kembali]]);const e=document.createElement('div');e.className='setel';
   e.innerHTML='<div><label for="volume"><b>Volume suara</b></label><input id="volume" type="range" min="0" max="100" step="10"></div>';
-  for(const[k,l,o]of[['waktu','Kecepatan waktu',WAKTU],['kamera','Jarak kamera',KAMERA],['kidal','Letak tombol aksi',[['Kanan'],['Kiri']]]]){const d=document.createElement('div'),b=document.createElement('b'),q=document.createElement('div'),n=document.createElement('small');b.textContent=l;q.className='opsi';d.append(b,q,n);
-    const isi=()=>{n.textContent=o[SET[k]][2]||'';[...q.children].forEach((c,i)=>c.setAttribute('aria-pressed',i==SET[k]))};o.forEach((v,i)=>{const c=document.createElement('button');c.type='button';c.textContent=v[0];c.onclick=()=>{SET[k]=i;terapkan();isi();sfx.talk()};q.append(c)});isi();e.append(d)}
-  $('dlg').insertBefore(e,$('dlg').lastChild);const v=$('volume');v.value=SET.vol;v.oninput=()=>{SET.vol=+v.value};v.onchange=()=>{terapkan();sfx.coin()}}
+  for(const[k,l,o]of[['waktu','Kecepatan waktu',WAKTU],['kamera','Jarak kamera',KAMERA],['kidal','Letak tombol aksi',[['Kanan'],['Kiri']]],['arah','Arah layar',ARAH]]){const d=document.createElement('div'),b=document.createElement('b'),q=document.createElement('div'),n=document.createElement('small');b.textContent=l;q.className='opsi';d.append(b,q,n);
+    const isi=()=>{n.textContent=o[SET[k]][2]||'';[...q.children].forEach((c,i)=>c.setAttribute('aria-pressed',i==SET[k]))};o.forEach((v,i)=>{const c=document.createElement('button');c.type='button';c.textContent=v[0];c.onclick=()=>{SET[k]=i;simpanSetelan();isi();sfx.talk()};q.append(c)});isi();e.append(d)}
+  if(document.fullscreenEnabled){const b=document.createElement('button');b.type='button';b.className='btn';const t=()=>b.textContent=document.fullscreenElement?'Keluar dari layar penuh':'Layar penuh';t();b.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();if(SET.arah)await screen.orientation?.lock?.('landscape')}}catch{}t()};e.append(b)}
+  $('dlg').insertBefore(e,$('dlg').lastChild);const v=$('volume');v.value=SET.vol;v.oninput=()=>{SET.vol=+v.value};v.onchange=()=>{simpanSetelan();sfx.coin()}}
 function keJudul(){simpanPosisi();judul=true;busy=true;keys={};mobil=[];parts=[];P.x=P.y=-999;document.body.classList.add('judul');const a=!!S.tokoh,L=$('jLanjut'),M=$('jMulai');
   L.disabled=!a;L.classList.toggle('utama',a);M.classList.toggle('utama',!a);L.lastChild.textContent=a?`${S.tokoh.nama}, hari ${S.day}, ${S.uang} koin`:'Belum ada simpanan';snapCam();(a?L:M).focus({preventScroll:true})}
 function masuk(){fade('',()=>{judul=false;document.body.classList.remove('judul');P.x=S.x;P.y=S.y;P.d=S.d;if(blocked(maps[S.map],P.x,P.y)||terkurung(maps[S.map],P.x/T|0,P.y/T|0)){S.map='kebun';P.x=11*T;P.y=10*T}pakaiTokoh({...awal,...S.tokoh});tMobil=2;hud();if(S.prolog)banner();if(!S.prolog)prolog();else if(S.prolog==2){S.prolog=1;save();dlg('Yang baru di desa','Progresmu aman. Sekarang ada Buku tugas berhadiah koin, panah kuning penunjuk arah, dan Panduan tempat jual beli. Semuanya ada di tombol Menu.',[['Lanjut main',close],['Buka Panduan',()=>panduan()]])}goal(-1)})}
@@ -943,10 +953,10 @@ addEventListener('keyup',e=>{const k=KM[e.key]||KM[e.key.toLowerCase()];if(k)del
 addEventListener('blur',()=>{keys={};joyEnd()});
 let jp=null;const V=$('view'),J=$('joy');
 function joyEnd(){jp=null;joy={x:0,y:0};J.style.cssText='';J.firstElementChild.style.transform=''}
-V.addEventListener('pointerdown',e=>{if(jp)return;jp={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),mv:false};V.setPointerCapture(e.pointerId)});
-V.addEventListener('pointermove',e=>{if(jp?.id!=e.pointerId)return;let dx=e.clientX-jp.x,dy=e.clientY-jp.y,l=Math.hypot(dx,dy);if(l>9)jp.mv=true;if(!jp.mv)return;const k=Math.min(1,40/l);J.style.cssText=`display:block;left:${jp.x}px;top:${jp.y}px;bottom:auto`;J.firstElementChild.style.transform=`translate(${dx*k}px,${dy*k}px)`;joy=l>9?{x:dx/l,y:dy/l}:{x:0,y:0}});
+V.addEventListener('pointerdown',e=>{if(jp)return;const[x,y]=titik(e);jp={id:e.pointerId,x,y,t:performance.now(),mv:false};V.setPointerCapture(e.pointerId)});
+V.addEventListener('pointermove',e=>{if(jp?.id!=e.pointerId)return;const[ex,ey]=titik(e);let dx=ex-jp.x,dy=ey-jp.y,l=Math.hypot(dx,dy);if(l>9)jp.mv=true;if(!jp.mv)return;const k=Math.min(1,40/l);J.style.cssText=`display:block;left:${jp.x}px;top:${jp.y}px;bottom:auto`;J.firstElementChild.style.transform=`translate(${dx*k}px,${dy*k}px)`;joy=l>9?{x:dx/l,y:dy/l}:{x:0,y:0}});
 V.addEventListener('pointerup',e=>{if(jp?.id!=e.pointerId)return;const q=jp;joyEnd();if(q.mv||performance.now()-q.t>350||busy)return;
-  const r=devicePixelRatio||1,wx=e.clientX*r/Z+cam.x,wy=e.clientY*r/Z+cam.y,x=Math.floor(wx/T),y=Math.floor(wy/T),px=Math.floor(P.x/T),py=Math.floor((P.y-1)/T);
+  const r=devicePixelRatio||1,[ex,ey]=titik(e),wx=ex*r/Z+cam.x,wy=ey*r/Z+cam.y,x=Math.floor(wx/T),y=Math.floor(wy/T),px=Math.floor(P.x/T),py=Math.floor((P.y-1)/T);
   const dx=wx-P.x,dy=wy-P.y+6;if(Math.hypot(dx,dy)>8)P.d=Math.abs(dx)>Math.abs(dy)?(dx>0?'e':'w'):dy>0?'s':'n';
   if(Math.abs(x-px)<=1&&Math.abs(y-py)<=1&&(x!=px||y!=py))tap=[x,y];if(tap||Math.hypot(dx,dy)<44)use();tap=null});
 V.addEventListener('pointercancel',joyEnd);
@@ -956,9 +966,11 @@ $('act').addEventListener('click',e=>{if(e.detail===0)use()});document.addEventL
 /* ================= PEMBARUAN ================= */
 const cam={x:0,y:0};let Z=3,VW=300,VH=200,time=0,saveT=0;
 const cv=V.getContext('2d'),lc=mk(1,1),lg=lc.getContext('2d');
-function size(){const r=devicePixelRatio||1,w=innerWidth,h=innerHeight;V.width=Math.round(w*r);V.height=Math.round(h*r);Z=Math.max(1,Math.round(r*clamp(Math.min(w/185,h/210),1.8,4.5)*KAMERA[SET.kamera][1]));VW=V.width/Z;VH=V.height/Z;lc.width=Math.ceil(VW)+1;lc.height=Math.ceil(VH)+1;snapCam()}
+let putar=false,LW=innerWidth;const titik=e=>putar?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
+function size(){const r=devicePixelRatio||1,iw=innerWidth,ih=innerHeight;putar=!!SET.arah&&ih>iw;const w=putar?ih:iw,h=putar?iw:ih,B=document.body,R0=document.documentElement.style;LW=w;
+  B.classList.toggle('putar',putar);B.classList.toggle('rebah',w>h&&h<560);R0.setProperty('--vw',w/100+'px');R0.setProperty('--vh',h/100+'px');B.style.cssText=putar?`width:${w}px;height:${h}px;transform:translateX(${iw}px) rotate(90deg)`:'';V.width=Math.round(w*r);V.height=Math.round(h*r);Z=Math.max(1,Math.round(r*clamp(Math.min(w/185,h/210),1.8,4.5)*KAMERA[SET.kamera][1]));VW=V.width/Z;VH=V.height/Z;lc.width=Math.ceil(VW)+1;lc.height=Math.ceil(VH)+1;snapCam()}
 function camGoal(){if(judul){const m=maps.pantai,a=Math.max(0,m.w*T-VW);return[m.w*T<VW?-(VW-m.w*T)/2:calm?a*.2:a*.42*(1-Math.cos(time*.07)),0]}
-  const m=maps[S.map],f=(p,v,s)=>s<=v?(s-v)/2:clamp(p-v/2,0,s-v);return[f(P.x,VW,m.w*T),f(P.y-8+(innerWidth<700?14:6),VH,m.h*T)]}
+  const m=maps[S.map],f=(p,v,s)=>s<=v?(s-v)/2:clamp(p-v/2,0,s-v);return[f(P.x,VW,m.w*T),f(P.y-8+(LW<700?14:6),VH,m.h*T)]}
 function snapCam(){[cam.x,cam.y]=camGoal()}
 /* Kendaraan lewat di map berjalan raya. Berhenti kalau ada orang di depannya */
 const JALUR={pemukiman:1,gereja:1,sawah:1};let mobil=[],tMobil=2;
